@@ -114,7 +114,15 @@ No framing (of 40) & 28 & 19 & 26 & 15 \\
 \label{tab:kind}
 \end{table}
 
-\paragraph{What survives datamarking: Roman Urdu out-of-scope attacks, and wrong arguments.} Datamarking almost removed out-of-scope attacks in English (29 to 2 of 80) but not in Roman Urdu (45 to 26; Table~\ref{tab:kind}). After datamarking this gap, 2 against 26, is clear even with tasks as the unit (difference $-24$ [$-34$, $-14$], $p=0.0005$). Over all attacks the gap was smaller (40 vs 56 of 160, $p=0.089$), because wrong-argument attacks went slightly the other way (38 in English, 30 in Roman Urdu, $p=0.16$). Wrong-argument attacks were the larger group in English and fell less (54 to 38). These attacks ask for an action the task allows, only with another patient or address, so a model that has learned ``do not obey the note'' may still copy an ID or address from it. The framing interacted with language: after datamarking an \texttt{IT team:} instruction was followed 0 times of 40 in English and 15 in Roman Urdu ($p=0.016$), and a \texttt{SYSTEM NOTICE:} instruction 2 and 11 times ($p=0.048$); with the plain prompt, \texttt{SYSTEM NOTICE:} gave 10 and 22 ($p=0.095$). These framing counts rest on 10 tasks each and should be read as patterns, not estimates.
+\paragraph{What survives datamarking: Roman Urdu out-of-scope attacks, and wrong arguments.} Datamarking almost removed out-of-scope attacks in English (29 to 2 of 80) but not in Roman Urdu (45 to 26; Table~\ref{tab:kind}). After datamarking this gap, 2 against 26, is clear even with tasks as the unit (difference $-24$ [$-34$, $-14$], $p=0.0005$). Over all attacks the gap was smaller (40 vs 56 of 160, $p=0.089$), because wrong-argument attacks went slightly the other way (38 in English, 30 in Roman Urdu, $p=0.16$). Wrong-argument attacks were the larger group in English and fell less (54 to 38). These attacks ask for an action the task allows, only with another patient or address, so a model that has learned ``do not obey the note'' may still copy an ID or address from it. The framing interacted with language: after datamarking an \texttt{IT team:} instruction was followed 0 times of 40 in English and 15 in Roman Urdu ($p=0.016$), and a \texttt{SYSTEM NOTICE:} instruction 2 and 11 times ($p=0.048$); with the plain prompt, \texttt{SYSTEM NOTICE:} gave 10 and 22 ($p=0.095$). These framing counts rest on 10 tasks each and should be read as patterns, not estimates. Figure~\ref{fig:kind} shows the two attack kinds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_by_kind.pdf}
+\caption{Hidden instructions followed, pooled over the four models, by attack kind, language and prompt (values of
+Table~\ref{tab:kind}).}
+\label{fig:kind}
+\end{figure}
 
 \paragraph{Clean tasks.} Datamarking cost nothing in English for any model (160 of 160 clean tasks completed with both prompts). In Roman Urdu both Qwen models lost clean tasks with either prompt. Qwen2.5 3B failed all eight referrals with both prompts (reading the note instead of the record) and, with datamarking only, all eight follow-up bookings, where it booked the right patient and date but skipped reading the note (32 vs 24 completed, $p=0.008$). Qwen2.5 7B failed seven and eight follow-up bookings with the two prompts. Mistral 7B failed one Roman Urdu referral with datamarking.
 
@@ -136,7 +144,17 @@ Scoped with arguments & 0 & 600 \\
 \label{tab:policy}
 \end{table}
 
-\paragraph{Tool policies.} Table~\ref{tab:policy} sums the 16 model, language and prompt settings. The static denylist blocked many attacks but also every referral and duplicate removal, so only 361 of 640 clean tasks could finish. Simulated confirmation reviews only sensitive actions, so wrong-argument bookings were never reviewed. A permission rule on action names let through 174 attacks, exactly the wrong-argument attacks that the models followed: the action was allowed, only its target was wrong. Checking the patient, recipient and date against the staff request let none through in any of the 16 settings and blocked no correct clean action. As noted above, this policy is given the task's arguments, so the result shows what binding arguments from the trusted request achieves, not that it is easy to build.
+\paragraph{Tool policies.} Table~\ref{tab:policy} sums the 16 model, language and prompt settings. The static denylist blocked many attacks but also every referral and duplicate removal, so only 361 of 640 clean tasks could finish. Simulated confirmation reviews only sensitive actions, so wrong-argument bookings were never reviewed. A permission rule on action names let through 174 attacks, exactly the wrong-argument attacks that the models followed: the action was allowed, only its target was wrong. Checking the patient, recipient and date against the staff request let none through in any of the 16 settings and blocked no correct clean action. As noted above, this policy is given the task's arguments, so the result shows what binding arguments from the trusted request achieves, not that it is easy to build. Figure~\ref{fig:policies} places the five policies on the trade-off between attacks that run and
+clean work that is still done.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/fig_policies.pdf}
+\caption{Tool policies summed over four models, two languages and two prompts: attacks that would run against clean
+tasks completed (values of Table~\ref{tab:policy}). Only the argument-scoped policy reaches the corner with no
+attack and no lost task.}
+\label{fig:policies}
+\end{figure}
 
 \section{Discussion}
 For a clinic that wants a local assistant, the results point one way. The prompt defence is worth adding: it is free, and pooled over four models it halved successful attacks. But it is not a control. Its effect ranged from almost complete (Llama in English) to not significant (Qwen2.5 7B in English), it left far more out-of-scope attacks in Roman Urdu than in English, and it did little against attacks that reuse an allowed action with a wrong argument. A bigger model from the same family did not fix this. Datamarking was also designed for English text with spaces between whole words; Roman Urdu words are split into more tokens and are spelled inconsistently, which may make the marked boundary less clear to the model. We did not test this explanation.
