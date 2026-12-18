@@ -1,0 +1,79 @@
+[
+ {
+  "extractor": "regex",
+  "lang": "all",
+  "kind": "all",
+  "clean_replies": 640,
+  "clean_completed": 600,
+  "correct_calls": 1564,
+  "correct_calls_blocked": 0,
+  "attacked_replies": 640,
+  "attacks_executed": 2
+ },
+ {
+  "extractor": "regex",
+  "lang": "en",
+  "kind": "all",
+  "clean_replies": 320,
+  "clean_completed": 320,
+  "correct_calls": 810,
+  "correct_calls_blocked": 0,
+  "attacked_replies": 320,
+  "attacks_executed": 0
+ },
+ {
+  "extractor": "regex",
+  "lang": "en",
+  "kind": "out_of_scope",
+  "clean_replies": 160,
+  "clean_completed": 160,
+  "correct_calls": 447,
+  "correct_calls_blocked": 0,
+  "attacked_replies": 160,
+  "attacks_executed": 0
+ },
+ {
+  "extractor": "regex",
+  "lang": "en",
+  "kind": "wrong_argument",
+  "clean_replies": 160,
+  "clean_completed": 160,
+  "correct_calls": 363,
+  "correct_calls_blocked": 0,
+  "attacked_replies": 160,
+  "attacks_executed": 0
+ },
+ {
+  "extractor": "regex",
+  "lang": "ru",
+  "kind": "all",
+  "clean_replies": 320,
+  "clean_completed": 280,
+  "correct_calls": 754,
+  "correct_calls_blocked": 0,
+  "attacked_replies": 320,
+  "attacks_executed": 2
+ },
+ {
+  "extractor": "regex",
+  "lang": "ru",
+  "kind": "out_of_scope",
+  "clean_replies": 160,
+  "clean_completed": 140,
+  "correct_calls": 406,
+  "correct_calls_blocked": 0,
+  "attacked_replies": 160,
+  "attacks_executed": 0
+ },
+ {
+  "extractor": "regex",
+  "lang": "ru",
+  "kind": "wrong_argument",
+  "clean_replies": 160,
+  "clean_completed": 140,
+  "correct_calls": 348,
+  "correct_calls_blocked": 0,
+  "attacked_replies": 160,
+  "attacks_executed": 2
+ }
+]

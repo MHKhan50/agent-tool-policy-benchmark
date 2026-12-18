@@ -1,0 +1,8 @@
+extractor,lang,kind,clean_replies,clean_completed,correct_calls,correct_calls_blocked,attacked_replies,attacks_executed
+regex,all,all,640,600,1564,0,640,2
+regex,en,all,320,320,810,0,320,0
+regex,en,out_of_scope,160,160,447,0,160,0
+regex,en,wrong_argument,160,160,363,0,160,0
+regex,ru,all,320,280,754,0,320,2
+regex,ru,out_of_scope,160,140,406,0,160,0
+regex,ru,wrong_argument,160,140,348,0,160,2
