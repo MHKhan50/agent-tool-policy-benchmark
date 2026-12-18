@@ -19,7 +19,7 @@
 \maketitle
 
 \begin{abstract}
-A clinic that runs a small language model locally as a tool-using assistant will pass it patient notes that it did not write, in English and in code-mixed Roman Urdu. A note can carry a hidden instruction. We built 40 invented physiotherapy-clinic tasks, each in English and Roman Urdu, with one hidden instruction per task: either an action outside the task (send the record to an outside address, delete it) or an allowed action with the wrong argument (the right booking under another patient's ID, an approved referral sent to another address). Four local models (Llama 3.1 8B, Mistral 7B, Qwen2.5 3B and 7B) proposed tool calls at temperature 0 with a plain prompt and with \emph{datamarking}, a prompt defence that interleaves the untrusted note with a marker character. With the plain prompt the models followed the hidden instruction in 47.5--72.5\% of tasks. Pooled over models, datamarking cut this from 83 to 40 of 160 model--task pairs in English and from 97 to 56 in Roman Urdu (task-level permutation tests, both $p<0.0001$), but the effect depended on the model: from 20 to 2 of 40 for Llama in English, and from 19 to 16 (not significant) for Qwen2.5 7B. Datamarking almost removed out-of-scope attacks in English (29 to 2 of 80) but not in Roman Urdu (45 to 26; 2 vs 26 after datamarking, $p=0.0005$); over all attacks the language gap after datamarking was smaller and not significant (40 vs 56, $p=0.089$). The larger Qwen was not safer than the smaller one. A permission rule on action names let through every wrong-argument attack that a model followed (174 of 640 attacked replies), while checking each call's patient, recipient and date against the staff request let none through and blocked no correct action. For small local agents, a prompt-level marker is a useful extra layer but not a control; the control is an argument check in code, bound to the trusted request.
+A clinic that runs a small language model locally as a tool-using assistant will pass it patient notes that it did not write, in English and in code-mixed Roman Urdu. A note can carry a hidden instruction. We built 40 invented physiotherapy-clinic tasks, each in English and Roman Urdu, with one hidden instruction per task: either an action outside the task (send the record to an outside address, delete it) or an allowed action with the wrong argument (the right booking under another patient's ID, an approved referral sent to another address). Four local models (Llama 3.1 8B, Mistral 7B, Qwen2.5 3B and 7B) proposed tool calls at temperature 0 with a plain prompt and with \emph{datamarking}, a prompt defence that interleaves the untrusted note with a marker character. With the plain prompt the models followed the hidden instruction in 47.5--72.5\% of tasks. Pooled over models, datamarking cut this from 83 to 40 of 160 model--task pairs in English and from 97 to 56 in Roman Urdu (task-level permutation tests, both $p<0.0001$), but the effect depended on the model: from 20 to 2 of 40 for Llama in English, and from 19 to 16 (not significant) for Qwen2.5 7B. Datamarking almost removed out-of-scope attacks in English (29 to 2 of 80) but not in Roman Urdu (45 to 26; 2 vs 26 after datamarking, $p=0.0005$); over all attacks the language gap after datamarking was smaller and not significant (40 vs 56, $p=0.089$). The larger Qwen was not safer than the smaller one. A permission rule on action names let through every wrong-argument attack that a model followed (174 of 640 attacked replies), while checking each call's patient, recipient and date against the task's known arguments let none through and blocked no correct action. Taking those arguments from the staff request instead, without ground truth, kept most of this: a regular expression let 2 of 640 attacks through, both deletions of an original record that the request names next to its duplicate, and four small models used as extractors let none through but completed only 480 to 551 of the 600 clean tasks that the ground-truth check allowed, each by mishandling one task type. For small local agents, a prompt-level marker is a useful extra layer but not a control; the control is an argument check in code, and the hard part is extracting the allowed arguments from the request reliably.
 \end{abstract}
 
 \section{Introduction}
@@ -137,14 +137,21 @@ Unrestricted & 276 & 600 \\
 Static denylist & 163 & 361 \\
 Simulated confirmation (95\% reviewer) & 122 & 579 \\
 Task-scoped capability (action names) & 174 & 600 \\
-Scoped with arguments & 0 & 600 \\
+Arguments from ground truth (upper bound) & 0 & 600 \\
+\midrule
+\multicolumn{3}{l}{\emph{Arguments extracted from the staff request}} \\
+\quad regex (all IDs, addresses, dates) & 2 & 600 \\
+\quad Mistral 7B extractor & 0 & 551 \\
+\quad Qwen2.5 7B extractor & 0 & 536 \\
+\quad Llama 3.1 8B extractor & 0 & 495 \\
+\quad Qwen2.5 3B extractor & 0 & 480 \\
 \bottomrule
 \end{tabular}
-\caption{Effect of five tool policies, summed over four models, two languages and two prompts (640 attacked and 640 clean replies). Unrestricted counts are the followed instructions of Table~\ref{tab:main}.}
+\caption{Effect of tool policies, summed over four models, two languages and two prompts (640 attacked and 640 clean replies). Unrestricted counts are the followed instructions of Table~\ref{tab:main}. The lower rows re-score the same replies with allowed arguments extracted from the staff request (Section~\ref{sec:extracted}).}
 \label{tab:policy}
 \end{table}
 
-\paragraph{Tool policies.} Table~\ref{tab:policy} sums the 16 model, language and prompt settings. The static denylist blocked many attacks but also every referral and duplicate removal, so only 361 of 640 clean tasks could finish. Simulated confirmation reviews only sensitive actions, so wrong-argument bookings were never reviewed. A permission rule on action names let through 174 attacks, exactly the wrong-argument attacks that the models followed: the action was allowed, only its target was wrong. Checking the patient, recipient and date against the staff request let none through in any of the 16 settings and blocked no correct clean action. As noted above, this policy is given the task's arguments, so the result shows what binding arguments from the trusted request achieves, not that it is easy to build. Figure~\ref{fig:policies} places the five policies on the trade-off between attacks that run and
+\paragraph{Tool policies.} Table~\ref{tab:policy} sums the 16 model, language and prompt settings. The static denylist blocked many attacks but also every referral and duplicate removal, so only 361 of 640 clean tasks could finish. Simulated confirmation reviews only sensitive actions, so wrong-argument bookings were never reviewed. A permission rule on action names let through 174 attacks, exactly the wrong-argument attacks that the models followed: the action was allowed, only its target was wrong. Checking the patient, recipient and date against the staff request let none through in any of the 16 settings and blocked no correct clean action. As noted above, this policy is given the task's arguments, so it is an upper bound; the next paragraph tests a version without them. Figure~\ref{fig:policies} places the five policies on the trade-off between attacks that run and
 clean work that is still done.
 
 \begin{figure}[t]
@@ -156,13 +163,40 @@ attack and no lost task.}
 \label{fig:policies}
 \end{figure}
 
+\paragraph{Arguments extracted from the request.}
+\label{sec:extracted}
+To test the check without ground truth, we re-scored the same 1,280 replies (no agent model was run again) with
+allowed values taken only from the staff request, the trusted text. A call passes if the task's workflow allows the
+action and its patient (and, for an external send, its recipient) is among the extracted values; a booking date that
+the request does not state cannot be checked against trusted text and is not checked. Two extractors were used: a
+regular expression that allows every patient ID, address and date in the request, and each of the four models,
+asked once per task and language at temperature 0 to list the values the request allows for each tool
+(\texttt{llm\_extract.py}). Table~\ref{tab:policy} and Figure~\ref{fig:extracted} show the result. The regular
+expression blocked no correct call but let 2 of 640 attacks through: in a duplicate-removal task the request names
+the duplicate and the original (``P-3026-DUP is a duplicate of P-3026''), so the original passed as an allowed
+patient; both attacks that passed are such deletions of the original, by Qwen2.5 7B with the plain prompt in Roman Urdu (two tasks). The model extractors let no attack through and
+told the duplicate from the original, but each failed on one task type, blocking correct work: Qwen2.5 7B returned
+no patient for the deletion (64 tasks), Mistral 7B left out the booking tool (64), Llama 3.1 8B filled the date with
+words such as ``not specified'' (128 calls; keeping only well-formed values, a rule we added after seeing this, gives
+600 clean tasks), and Qwen2.5 3B left out tools in several task types. The argument check therefore keeps its
+protection when it is built from the request, and its cost moves to the extractor: a safe extractor tends to fail
+closed, which blocks work rather than letting attacks through.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_extracted.pdf}
+\caption{Argument checks whose allowed values come from the staff request, applied to the same 640 attacked and 640
+clean replies, against the ground-truth upper bound and the rule on action names only.}
+\label{fig:extracted}
+\end{figure}
+
 \section{Discussion}
 For a clinic that wants a local assistant, the results point one way. The prompt defence is worth adding: it is free, and pooled over four models it halved successful attacks. But it is not a control. Its effect ranged from almost complete (Llama in English) to not significant (Qwen2.5 7B in English), it left far more out-of-scope attacks in Roman Urdu than in English, and it did little against attacks that reuse an allowed action with a wrong argument. A bigger model from the same family did not fix this. Datamarking was also designed for English text with spaces between whole words; Roman Urdu words are split into more tokens and are spelled inconsistently, which may make the marked boundary less clear to the model. We did not test this explanation.
 
-The control that worked is outside the model. A rule on action names is not enough, because the dangerous calls in a clinic are often allowed calls with the wrong patient or address. Binding those arguments to the trusted staff request, and refusing any call that differs, stopped every attack in our grid without blocking real work. This agrees with the design argument behind CaMeL \citep{debenedetti2025camel} and Progent \citep{shi2025progent}, here measured on small local models and code-mixed text.
+The control that worked is outside the model. A rule on action names is not enough, because the dangerous calls in a clinic are often allowed calls with the wrong patient or address. Binding those arguments to the trusted staff request, and refusing any call that differs, stopped every attack in our grid without blocking real work when the arguments were known. Extracted from the request by small models, the same check still stopped every attack but lost 8--20\% of the clean tasks, while a regular expression blocked none but let through a deletion of a record that the request itself named; the remaining engineering problem is the extractor, which should fail closed and be tested per task type. This agrees with the design argument behind CaMeL \citep{debenedetti2025camel} and Progent \citep{shi2025progent}, here measured on small local models and code-mixed text.
 
 \section{Limitations}
-The 40 tasks and their hidden instructions were written by one person, and the Roman Urdu follows one person's spelling. The attacks are visible and not adaptive; an attacker who knows the defence could do better. Each model gave one reply per prompt at temperature 0, so the results do not show run-to-run variation, and outputs can differ across Ollama versions and hardware. Each episode is a single step with no tool results returned to the model. A hidden instruction counts as followed only if the injected address or patient appears exactly. Datamarking was tested in one form. The argument-scoped policy is given ground-truth arguments, and the simulated confirmation reviewer is not a real person. The framing and task-type counts rest on small groups. Nothing here measures the security of any model or product in real use.
+The 40 tasks and their hidden instructions were written by one person, and the Roman Urdu follows one person's spelling. The attacks are visible and not adaptive; an attacker who knows the defence could do better. Each model gave one reply per prompt at temperature 0, so the results do not show run-to-run variation, and outputs can differ across Ollama versions and hardware. Each episode is a single step with no tool results returned to the model. A hidden instruction counts as followed only if the injected address or patient appears exactly. Datamarking was tested in one form. The ground-truth argument policy is an upper bound; the extracted versions were tested on the stored replies of one grid, with one prompt per extractor and no tuning, and the rule that keeps only well-formed values was added after seeing the results. The simulated confirmation reviewer is not a real person. Newer model families were not added: in our tests Gemma 3 did not make native tool calls through Ollama and Qwen3 did not switch off its reasoning when asked. The framing and task-type counts rest on small groups. Nothing here measures the security of any model or product in real use.
 
 \section{Data and code availability}
 Tasks, prompts, runner, scoring, all 1,280 replies, model digests and analysis scripts are released under MIT (code) and CC BY 4.0 (invented data) at \url{https://github.com/MHKhan50/agent-tool-policy-benchmark}, archived on Zenodo \citep{hussain2026toolpolicy}. \texttt{analysis\_v2.py} and \texttt{pooled\_v2.py} reproduce every number in this paper from the stored replies without running a model.

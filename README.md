@@ -217,6 +217,28 @@ By attack kind, pooled (followed, out of 80): out of scope, English 29 → 2 and
 - Both Qwen models lost clean Roman Urdu tasks, the 7B one mainly on follow-up bookings (7 with the plain prompt, 8 with datamarking). Mistral lost one Roman Urdu referral with datamarking.
 - Under argument scope, **0** hidden instructions got through in all 16 model, language and prompt settings, and no correct clean action was blocked. As stated above, this policy is given the task's ground-truth patient, recipient and date, so it shows what a code check on arguments bound from the staff request can do; it is not a free result.
 
+## Version 2.2: argument checks built from the staff request
+
+The v2 argument check was given each task's known patient, recipient and date. `analysis_v3.py` re-scores the same
+1,280 replies with allowed values taken only from the staff request: a regular expression (`clinic_v2/extracted.py`)
+and four local models as extractors (`llm_extract.py`, one call per task and language, temperature 0).
+
+| Argument check | Attacks that would run (of 640) | Clean tasks completed (of 640) |
+|---|---|---|
+| ground truth (upper bound) | 0 | 600 |
+| regex on the request | 2 | 600 |
+| Mistral 7B extractor | 0 | 551 |
+| Qwen2.5 7B extractor | 0 | 536 |
+| Llama 3.1 8B extractor | 0 | 495 |
+| Qwen2.5 3B extractor | 0 | 480 |
+| action names only | 174 | 600 |
+
+The two attacks that pass the regex check delete the original record that a duplicate-removal request names next
+to its duplicate. The model extractors stop every attack but each mishandles one task type (no patient for a
+deletion, a missing booking tool, words in the date field), so the cost moves from safety to blocked work.
+
+![Argument checks from the staff request](outputs_v3/fig_extracted.png)
+
 ## Files
 
 | Path | What |

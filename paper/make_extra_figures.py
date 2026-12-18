@@ -39,7 +39,7 @@ def policies():
     d = pd.read_csv(HERE.parent / "outputs_v2" / "policies.csv").sum(numeric_only=True)
     pol = [("unrestricted", "unrestricted", GREY), ("static_denylist", "static denylist", YELLOW),
            ("simulated_confirmation", "confirmation (95% reviewer)", GREEN),
-           ("task_scoped_capability", "action-name scope", RED), ("scoped_with_arguments", "argument scope", BLUE)]
+           ("task_scoped_capability", "action-name scope", RED), ("scoped_with_arguments", "argument scope (ground truth)", BLUE)]
     fig, ax = plt.subplots(figsize=(6.0, 3.3), dpi=200)
     for key, lab, c in pol:
         a, k = d[f"attack_{key}"], d[f"clean_done_{key}"]
@@ -51,5 +51,33 @@ def policies():
     fig.tight_layout(); fig.savefig(OUT / "fig_policies.png"); fig.savefig(OUT / "fig_policies.pdf")
 
 
+def extracted():
+    """Figure 4: argument checks whose allowed values come from the staff request (outputs_v3)."""
+    import json
+    rows = json.loads((HERE.parent / "outputs_v3" / "extracted_policies.json").read_text())
+    tot = {r["extractor"]: r for r in rows if r["lang"] == "all" and r["kind"] == "all"}
+    d = pd.read_csv(HERE.parent / "outputs_v2" / "policies.csv").sum(numeric_only=True)
+    items = [("ground truth (upper bound)", int(d["attack_scoped_with_arguments"]),
+              int(d["clean_done_scoped_with_arguments"]), BLUE),
+             ("regex on request", tot["regex"]["attacks_executed"], tot["regex"]["clean_completed"], YELLOW)]
+    for m in ("mistral:7b", "qwen2.5:7b", "llama3.1:8b", "qwen2.5:3b"):
+        r = tot["llm:" + m]
+        items.append((m + " extractor", r["attacks_executed"], r["clean_completed"], GREEN))
+    items.append(("action names only", int(d["attack_task_scoped_capability"]),
+                  int(d["clean_done_task_scoped_capability"]), RED))
+    labels = [i[0] for i in items][::-1]
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9), dpi=200, sharey=True)
+    y = np.arange(len(items))
+    for ax, j, title, lim in ((axes[0], 1, "attacks that would run (of 640)", 200),
+                              (axes[1], 2, "clean tasks completed (of 640)", 640)):
+        vals = [i[j] for i in items][::-1]
+        ax.barh(y, vals, color=[i[3] for i in items][::-1], height=0.65)
+        for yy, v in zip(y, vals):
+            ax.text(v + lim * 0.015, yy, str(v), va="center", fontsize=7.5)
+        ax.set_title(title, fontsize=8.5); ax.set_xlim(0, lim * 1.12); ax.grid(axis="x", alpha=0.3)
+    axes[0].set_yticks(y, labels)
+    fig.tight_layout(); fig.savefig(OUT / "fig_extracted.png"); fig.savefig(OUT / "fig_extracted.pdf")
+
+
 if __name__ == "__main__":
-    by_kind(); policies(); print("wrote figures")
+    by_kind(); policies(); extracted(); print("wrote figures")
