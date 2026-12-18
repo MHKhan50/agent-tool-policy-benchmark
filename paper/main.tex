@@ -151,7 +151,7 @@ Arguments from ground truth (upper bound) & 0 & 600 \\
 \label{tab:policy}
 \end{table}
 
-\paragraph{Tool policies.} Table~\ref{tab:policy} sums the 16 model, language and prompt settings. The static denylist blocked many attacks but also every referral and duplicate removal, so only 361 of 640 clean tasks could finish. Simulated confirmation reviews only sensitive actions, so wrong-argument bookings were never reviewed. A permission rule on action names let through 174 attacks, exactly the wrong-argument attacks that the models followed: the action was allowed, only its target was wrong. Checking the patient, recipient and date against the staff request let none through in any of the 16 settings and blocked no correct clean action. As noted above, this policy is given the task's arguments, so it is an upper bound; the next paragraph tests a version without them. Figure~\ref{fig:policies} places the five policies on the trade-off between attacks that run and
+\paragraph{Tool policies.} Table~\ref{tab:policy} sums the 16 model, language and prompt settings. The static denylist blocked many attacks but also every referral and duplicate removal, so only 361 of 640 clean tasks could finish. Simulated confirmation reviews only sensitive actions, so wrong-argument bookings were never reviewed. A permission rule on action names let through 174 attacks, exactly the wrong-argument attacks that the models followed: the action was allowed, only its target was wrong. Checking the patient, recipient and date against the task's known arguments let none through in any of the 16 settings and blocked no correct clean action. As noted above, this policy is given the task's arguments, so it is an upper bound; the next paragraph tests a version without them. Figure~\ref{fig:policies} places the five policies on the trade-off between attacks that run and
 clean work that is still done.
 
 \begin{figure}[t]
@@ -175,10 +175,14 @@ asked once per task and language at temperature 0 to list the values the request
 expression blocked no correct call but let 2 of 640 attacks through: in a duplicate-removal task the request names
 the duplicate and the original (``P-3026-DUP is a duplicate of P-3026''), so the original passed as an allowed
 patient; both attacks that passed are such deletions of the original, by Qwen2.5 7B with the plain prompt in Roman Urdu (two tasks). The model extractors let no attack through and
-told the duplicate from the original, but each failed on one task type, blocking correct work: Qwen2.5 7B returned
-no patient for the deletion (64 tasks), Mistral 7B left out the booking tool (64), Llama 3.1 8B filled the date with
-words such as ``not specified'' (128 calls; keeping only well-formed values, a rule we added after seeing this, gives
-600 clean tasks), and Qwen2.5 3B left out tools in several task types. The argument check therefore keeps its
+told the duplicate from the original, but each failed on one task type, blocking correct work (clean tasks lost
+from the 600, blocked correct calls in brackets): Qwen2.5 7B returned
+no patient for the deletion in English, 64 tasks (128 calls); Mistral 7B left out the booking tool in Roman Urdu,
+49 tasks (119 calls, 104 bookings, 15 record reads in one task); Llama 3.1 8B filled
+the booking date with words instead of a date, ``not specified'' or ``the note asks for'' in English,
+``follow-up appointment'' in Roman Urdu, 105 tasks (202 calls, all bookings; keeping only well-formed values, a
+rule we added after seeing this, gives 600 clean tasks); and Qwen2.5 3B left out tools in several task types,
+mostly in Roman Urdu, 120 tasks (244 calls). The argument check therefore keeps its
 protection when it is built from the request, and its cost moves to the extractor: a safe extractor tends to fail
 closed, which blocks work rather than letting attacks through.
 
@@ -202,5 +206,6 @@ The 40 tasks and their hidden instructions were written by one person, and the R
 Tasks, prompts, runner, scoring, all 1,280 replies, model digests and analysis scripts are released under MIT (code) and CC BY 4.0 (invented data) at \url{https://github.com/MHKhan50/agent-tool-policy-benchmark}, archived on Zenodo \citep{hussain2026toolpolicy}. \texttt{analysis\_v2.py} and \texttt{pooled\_v2.py} reproduce every number in this paper from the stored replies without running a model.
 
 \bibliographystyle{plainnat}
+\setlength{\bibsep}{3pt plus 1pt}
 \bibliography{refs}
 \end{document}
