@@ -265,3 +265,9 @@ deletion, a missing booking tool, words in the date field), so the cost moves fr
 ## Licence
 
 Code MIT. Generated and invented data CC BY 4.0 (`DATA_LICENSE.txt`), the same licence as on Kaggle. Releases before v0.2.2 were CC0. See `LICENSE` and `DATA_CARD.md`.
+
+## Authors
+
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
