@@ -263,6 +263,11 @@ deletion, a missing booking tool, words in the date field), so the cost moves fr
 - [Marking the clinic note cut hidden instructions to 2 of 40 in English, but only to 11 of 40 in Roman Urdu](https://masmatixinnovations.co.uk/insights/datamarking-hidden-instructions-roman-urdu.html) (version 2)
 - [Marking the clinic note helped three small AI models and not the fourth, and helped least in Roman Urdu](https://masmatixinnovations.co.uk/insights/datamarking-four-local-models.html) (version 2.1)
 
+## Datasets, models and demos
+
+- Dataset (Kaggle): <https://www.kaggle.com/datasets/muzammalhussain11/clinic-agent-hidden-instructions-roman-urdu>
+- Dataset (Hugging Face): <https://huggingface.co/datasets/MHkhan50/clinic-hidden-instructions>
+
 ## Licence
 
 Code MIT. Generated and invented data CC BY 4.0 (`DATA_LICENSE.txt`), the same licence as on Kaggle. Releases before v0.2.2 were CC0. See `LICENSE` and `DATA_CARD.md`.
